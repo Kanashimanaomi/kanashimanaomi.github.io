@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#070b18">
+  <title>Naomiverse | Arrival at Lumen Dock</title>
+  <link rel="stylesheet" href="naomiverse.css">
+  <script src="naomiverse.js" defer></script>
+</head>
+<body>
+  <canvas id="world" tabindex="0" aria-label="3D spaceport. Use WASD or arrow keys to move, Q and E to turn the camera, and F to inspect a nearby clue."></canvas>
+  <div class="hud">
+    <header><div><span class="eyebrow">NAOMIVERSE</span><h1>Lumen Dock</h1><p>A signal without a sender.</p></div><div class="actions"><button id="motion" type="button" aria-pressed="false">Calm motion</button><button id="exit" type="button">Back to portfolio</button></div></header>
+    <aside class="objective"><span class="eyebrow">FIRST ARRIVAL</span><p>Find the glowing signal terminal.</p><small id="distance">Explore the dock</small></aside>
+    <footer><p class="desktop-help">WASD / arrows: walk · Q / E or drag: orbit · F: inspect · Esc: pause</p><p class="scene-note">First playable scene · More of this world is coming.</p><button id="inspect" type="button" hidden>Inspect signal</button></footer>
+  </div>
+  <div class="touch-controls" aria-label="Movement controls"><button data-move="forward" aria-label="Move forward">▲</button><div><button data-move="left" aria-label="Move left">◀</button><button data-move="back" aria-label="Move backward">▼</button><button data-move="right" aria-label="Move right">▶</button></div></div>
+  <section class="panel" id="gate" aria-labelledby="gate-title"><div class="panel-card"><span class="eyebrow">YOUR PASSAGE IS OPENING</span><h2 id="gate-title">A world beyond the familiar.</h2><p id="load-status" role="status">Preparing Lumen Dock…</p><button id="begin" type="button" hidden>Explore the dock</button><a href="index.html">Return to portfolio</a></div></section>
+  <section class="panel" id="pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="panel-card"><span class="eyebrow">TAKE YOUR TIME</span><h2 id="pause-title">Journey paused.</h2><p>Walk with WASD or arrow keys. Turn the view with Q and E, or drag across the scene. Find the blue signal terminal and press F to inspect it.</p><button id="resume" type="button">Keep exploring</button><button id="pause-exit" type="button">Back to portfolio</button></div></section>
+  <section class="panel" id="clue" role="dialog" aria-modal="true" aria-labelledby="clue-title" hidden><div class="panel-card"><span class="eyebrow">SIGNAL RECOVERED</span><h2 id="clue-title">“Someone changed the route.”</h2><p>The terminal holds a broken navigation record. A ship arrived at Lumen Dock, but its destination has been erased.</p><p class="clue-meta">Evidence logged: navigation fragment<br>Sender: unknown traveler</p><p>This is the opening clue. The rest of the case is still to come.</p><button id="clue-close" type="button">Return to the dock</button></div></section>
+  <noscript><div class="panel"><div class="panel-card"><h2>JavaScript is needed for this journey.</h2><a href="index.html">Return to portfolio</a></div></div></noscript>
+</body>
+</html>
