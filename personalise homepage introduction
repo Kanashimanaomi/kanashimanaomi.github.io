@@ -1,0 +1,33 @@
+<!-- Homepage -->
+<section id="home" class="hero">
+
+    <p class="system-label">
+        HUMAN IN PROGRESS // V.1.0
+    </p>
+
+    <p class="subtitle">
+        PART ANALYST. PART ENTREPRENEUR. FULL-TIME CURIOUS.
+    </p>
+
+    <h1>NAOMI<br>KANASHIMA</h1>
+
+    <p class="intro">
+        I turn caffeine into code, curiosity into
+        projects, and data into decisions.
+    </p>
+
+    <p class="intro-description">
+        Currently exploring the intersection of
+        business, technology and everything in between.
+    </p>
+
+    <div class="buttons">
+        <a href="#projects">Explore My Work</a>
+        <a href="#game">Enter My Universe</a>
+    </div>
+
+    <p class="system-status">
+        ● SYSTEM ONLINE
+    </p>
+
+</section>
