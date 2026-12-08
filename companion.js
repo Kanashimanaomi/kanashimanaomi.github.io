@@ -5,17 +5,19 @@
     if (document.getElementById('kuro-companion')) return;
     const root = document.createElement('div');
     root.id = 'kuro-companion';
-    root.innerHTML = `<div class="kuro-pet"><p class="kuro-speech" role="status" aria-live="polite"></p><button class="kuro-character" type="button" aria-label="Pet Kuro"><svg viewBox="0 0 32 36" aria-hidden="true" shape-rendering="crispEdges"><path fill="#201c30" d="M5 2h5v4h3v5h6V8h3V4h5v13h2v8h-4v7h-4v3h-6v-3h-2v3H7v-4H5v-6H3v-9h2Z"/><path fill="#9886bd" d="M7 5h2v8H7zm16 2h2v6h-2ZM8 26h16v5H8Z"/><path fill="#f8eafb" d="M8 15h15v2h3v6h-3v3H9v-2H6v-6h2Z"/><path fill="#e4b7ff" d="M17 10h5v2h-3v2h3v2h-5v-2h-2v-2h2Z"/><g class="kuro-eyes" fill="#302239"><path d="M10 18h2v3h-2zm10 0h2v3h-2Z"/></g><path class="kuro-sleep-eyes" fill="#302239" d="M9 20h4v1H9zm10 0h4v1h-4Z"/><path fill="#e59bbf" d="M7 22h4v1H7zm15 0h3v1h-3Z"/><path fill="#302239" d="M15 23h3v1h-3Z"/><path fill="#e4b7ff" d="M13 28h6v3h-6Z"/></svg></button><span class="kuro-hearts" aria-hidden="true">♥</span></div><button type="button" class="kuro-toggle" aria-controls="kuro-pet" aria-expanded="true">Hide Kuro</button>`;
+    root.innerHTML = `<div class="kuro-pet"><p class="kuro-speech" role="status" aria-live="polite"></p><button class="kuro-character" type="button" aria-label="Pet Kuro"><span class="kuro-sprite" aria-hidden="true"></span></button><span class="kuro-hearts" aria-hidden="true">♥</span></div><button type="button" class="kuro-toggle" aria-controls="kuro-pet" aria-expanded="true">Hide Kuro</button>`;
     document.body.append(root);
     const pet = root.querySelector('.kuro-pet');
     pet.id = 'kuro-pet';
     const character = root.querySelector('.kuro-character');
     const speech = root.querySelector('.kuro-speech');
     const toggle = root.querySelector('.kuro-toggle');
+    const sprite = root.querySelector('.kuro-sprite');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let hidden = false, lastActivity = performance.now(), lastFrame = 0;
     let x = 24, y = Math.max(90, innerHeight - 180), targetX = x, targetY = y;
     let bubbleUntil = 0, heartTimer, activeSection = null;
+    let lovedUntil = 0, mood = "idle", moodSince = 0, facingLeft = false, patCount = 0;
     const clamp = (n, min, max) => Math.max(min, Math.min(Math.max(min, max), n));
     function say(line) {
       speech.textContent = line;
@@ -27,9 +29,9 @@
       pet.classList.remove('kuro-sleeping');
     }
     function bounds() {
-      targetX = clamp(targetX, 8, innerWidth - 80);
+      targetX = clamp(targetX, 8, innerWidth - 108);
       targetY = clamp(targetY, Math.min(100, innerHeight / 3), innerHeight - 135);
-      x = clamp(x, 8, innerWidth - 80);
+      x = clamp(x, 8, innerWidth - 108);
       y = clamp(y, Math.min(100, innerHeight / 3), innerHeight - 135);
     }
     document.addEventListener('pointermove', event => {
@@ -46,7 +48,9 @@
     window.addEventListener('resize', bounds);
     character.addEventListener('click', () => {
       wake();
-      say(['Hehe. More head pats please!', 'I am helping. Emotionally.', 'Okay, you can stay. ♥'][Math.floor(Math.random() * 3)]);
+      patCount++;
+      lovedUntil = performance.now() + 2200;
+      say(patCount >= 3 ? 'Okay okay, I like you too!' : ['Hehe. More head pats please!', 'I am helping. Emotionally.', 'Okay, you can stay. ♥'][Math.floor(Math.random() * 3)]);
       pet.classList.remove('kuro-loved');
       void pet.offsetWidth;
       pet.classList.add('kuro-loved');
@@ -59,7 +63,7 @@
       toggle.textContent = value ? 'Show Kuro' : 'Hide Kuro';
       toggle.setAttribute('aria-expanded', String(!value));
       try { localStorage.setItem('kuro-hidden', String(value)); } catch { /* Storage can be disabled. */ }
-      if (value) { clearTimeout(heartTimer); pet.classList.remove('kuro-loved'); }
+      if (value) { lovedUntil = 0; clearTimeout(heartTimer); pet.classList.remove('kuro-loved'); }
       else { wake(); bounds(); say('Back on tour-guide duty!'); }
     }
     toggle.addEventListener('click', () => setHidden(!hidden));
@@ -74,11 +78,13 @@
           const title = (heading?.textContent || entry.target.id || '').trim();
           const key = `${entry.target.id} ${title}`.toLowerCase();
           const line = entry.target.dataset.kuroDialogue ||
-            (/project|work/.test(key) ? 'Psst… Naomi made these. Have a look!' :
+            (/home/.test(key) ? 'Hiii! I’m Kuro. I’ll show you around!' :
+             /game|naomiverse/.test(key) ? 'Naomiverse is still growing. Adventures coming soon!' :
+             /project|work/.test(key) ? 'She spent way too many nights working on these…' :
              /contact/.test(key) ? 'Want to say hi to Naomi? This is the spot.' :
-             /about/.test(key) ? 'Meet Naomi! I am her unofficial tiny assistant.' :
+             /about/.test(key) ? 'Here’s a little bit about my human.' :
              /skill/.test(key) ? 'Look at all the things she is learning!' :
-             /resume|résumé|\bcv\b/.test(key) ? 'Hiring Naomi? Excellent taste.' :
+             /resume|résumé|\bcv\b/.test(key) ? 'Psst… she’s looking for an internship!' :
              title ? `Next stop: ${title.slice(0, 65)}.` : 'Welcome to Naomi’s little corner of the internet!');
           say(line);
         }
@@ -94,8 +100,20 @@
         if (sleeping && !pet.classList.contains('kuro-sleeping')) say('Zzz… five more minutes.');
         pet.classList.toggle('kuro-sleeping', sleeping);
         pet.classList.toggle('kuro-idle', idle > 8000);
+        const distance = Math.hypot(targetX - x, targetY - y);
+        const loved = now < lovedUntil;
+        const moving = distance > 3 && !sleeping && !loved && !reducedMotion.matches && !pet.contains(document.activeElement);
+        if (moving && Math.abs(targetX - x) > 3) facingLeft = targetX < x;
+        const nextMood = loved ? 'happy' : sleeping ? 'sleep' : moving ? 'walk' : 'idle';
+        if (nextMood !== mood) { mood = nextMood; moodSince = now; }
+        const rows = {idle: 0, walk: 1, happy: 2, sleep: 3};
+        const speeds = {idle: 650, walk: distance > 250 ? 110 : 170, happy: 300, sleep: 750};
+        const cell = reducedMotion.matches ? (sleeping ? 0 : loved ? 3 : 0) : Math.floor((now - moodSince) / speeds[mood]) % 4;
+        sprite.style.backgroundPosition = `${cell * 100 / 3}% ${rows[mood] * 100 / 3}%`;
+        sprite.style.transform = moving && facingLeft ? 'scaleX(-1)' : 'none';
+        character.setAttribute('aria-label', sleeping ? 'Wake and pet Kuro' : 'Pet Kuro');
         // Reduced-motion visitors get a stationary companion with all controls.
-        if (!reducedMotion.matches && !sleeping && !pet.contains(document.activeElement)) {
+        if (!reducedMotion.matches && !sleeping && !loved && !pet.contains(document.activeElement)) {
           const ease = 1 - Math.exp(-4 * dt);
           x += (targetX - x) * ease;
           y += (targetY - y) * ease;
